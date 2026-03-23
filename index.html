@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Mastery — Podcast Formativo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap');
+:root {
+  --ink: #1a1a2e; --paper: #f5f0e8; --cream: #ede8dc;
+  --rust: #c0392b; --gold: #d4a017; --teal: #1a6b6b;
+  --muted: #7a7060; --border: #c8bfaa;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--paper); color:var(--ink); font-family:'IBM Plex Sans',sans-serif; min-height:100vh; }
+body::before { content:''; position:fixed; inset:0; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events:none; z-index:0; }
+.app { position:relative; z-index:1; max-width:900px; margin:0 auto; padding:30px 20px 80px; }
+.masthead { border-bottom:3px double var(--border); padding-bottom:20px; margin-bottom:30px; display:flex; align-items:flex-end; justify-content:space-between; gap:20px; }
+.issue-line { font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+h1 { font-family:'Playfair Display',serif; font-size:clamp(28px,5vw,52px); line-height:1; }
+h1 span { color:var(--rust); font-style:italic; }
+.tagline { font-size:13px; color:var(--muted); margin-top:8px; font-weight:300; }
+.progress-badge { background:var(--ink); color:var(--paper); padding:10px 16px; border-radius:4px; text-align:center; flex-shrink:0; }
+.progress-badge .hours { font-family:'Playfair Display',serif; font-size:28px; color:var(--gold); display:block; line-height:1; }
+.progress-badge .label { font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:2px; text-transform:uppercase; opacity:0.7; margin-top:3px; display:block; }
+.progress-track { height:4px; background:var(--cream); border-radius:2px; margin-bottom:30px; overflow:hidden; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--teal),var(--gold)); border-radius:2px; transition:width 0.6s ease; width:0%; }
+.layout { display:grid; grid-template-columns:260px 1fr; gap:24px; }
+@media(max-width:680px){ .layout{ grid-template-columns:1fr; } }
+.sidebar-title { font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--muted); margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+.episode-item { padding:10px 12px; border-radius:6px; cursor:pointer; margin-bottom:4px; transition:background 0.15s; border:1px solid transparent; position:relative; }
+.episode-item:hover { background:var(--cream); }
+.episode-item.active { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+.episode-item.completed::after { content:'✓'; position:absolute; right:10px; top:50%; transform:translateY(-50%); color:var(--teal); font-size:12px; font-weight:bold; }
+.episode-item.active.completed::after { color:var(--gold); }
+.ep-num { font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; margin-bottom:3px; }
+.episode-item.active .ep-num { color:var(--gold); opacity:0.8; }
+.ep-title { font-size:13px; font-weight:500; line-height:1.3; }
+.ep-duration { font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--muted); margin-top:3px; }
+.episode-item.active .ep-duration { color:rgba(245,240,232,0.5); }
+.test-item { padding:10px 12px; border-radius:6px; cursor:pointer; margin-bottom:4px; margin-top:2px; border:1px solid var(--gold); background:rgba(212,160,23,0.06); position:relative; transition:background 0.15s; }
+.test-item:hover { background:rgba(212,160,23,0.14); }
+.test-item.active { background:var(--gold); color:var(--ink); }
+.test-item.passed::after { content:'★'; position:absolute; right:10px; top:50%; transform:translateY(-50%); color:var(--gold); font-size:13px; }
+.test-item.active.passed::after { color:var(--ink); }
+.test-ep-label { font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--gold); margin-bottom:3px; }
+.test-item.active .test-ep-label { color:var(--ink); opacity:0.7; }
+.test-ep-title { font-size:13px; font-weight:500; }
+.test-ep-score { font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--muted); margin-top:3px; }
+.test-item.active .test-ep-score { color:rgba(26,26,46,0.6); }
+.now-playing { background:var(--cream); border:1px solid var(--border); border-radius:10px; padding:24px; margin-bottom:20px; }
+.np-label { font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--rust); margin-bottom:10px; }
+.np-title { font-family:'Playfair Display',serif; font-size:22px; line-height:1.2; margin-bottom:6px; }
+.np-meta { font-size:12px; color:var(--muted); font-family:'IBM Plex Mono',monospace; margin-bottom:18px; }
+.topics-row { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:20px; }
+.topic-tag { background:var(--ink); color:var(--paper); font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:1px; padding:4px 10px; border-radius:3px; }
+.transcript-box { background:#fff; border:1px solid var(--border); border-radius:10px; min-height:300px; max-height:400px; overflow-y:auto; padding:20px; margin-bottom:12px; scroll-behavior:smooth; }
+.transcript-placeholder { display:flex; flex-direction:column; align-items:center; justify-content:center; height:260px; color:var(--muted); text-align:center; gap:12px; }
+.mic-icon { font-size:40px; opacity:0.3; }
+.placeholder-text { font-size:14px; font-weight:300; max-width:280px; line-height:1.6; }
+.msg { margin-bottom:18px; animation:fadeUp 0.3s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+.msg-role { font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:2px; text-transform:uppercase; margin-bottom:6px; }
+.msg-role.tutor { color:var(--teal); }
+.msg-role.student { color:var(--rust); }
+.msg-body { font-size:14px; line-height:1.75; color:var(--ink); }
+.msg-body.tutor-body { background:var(--cream); padding:14px 18px; border-radius:0 10px 10px 10px; border-left:3px solid var(--teal); }
+.msg-body.student-body { background:var(--ink); color:var(--paper); padding:12px 16px; border-radius:10px 0 10px 10px; text-align:right; margin-left:40px; }
+.typing-indicator { display:none; padding:14px 18px; background:var(--cream); border-radius:0 10px 10px 10px; border-left:3px solid var(--teal); margin-bottom:18px; }
+.typing-indicator.visible { display:block; }
+.dots { display:flex; gap:4px; }
+.dots span { width:7px; height:7px; background:var(--teal); border-radius:50%; animation:bounce 1.2s infinite; }
+.dots span:nth-child(2){animation-delay:0.2s} .dots span:nth-child(3){animation-delay:0.4s}
+@keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+.audio-bar { background:var(--ink); border-radius:10px; padding:12px 16px; margin-bottom:12px; display:none; align-items:center; gap:10px; }
+.audio-bar.visible { display:flex; }
+.audio-play-btn { width:36px; height:36px; flex-shrink:0; background:var(--gold); border:none; border-radius:50%; cursor:pointer; font-size:13px; display:flex; align-items:center; justify-content:center; transition:transform 0.15s; }
+.audio-play-btn:hover { transform:scale(1.08); }
+.audio-info { flex:1; min-width:0; }
+.audio-label { font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--gold); margin-bottom:3px; }
+.audio-title { font-size:11px; color:var(--paper); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:300; }
+.audio-progress-wrap { flex:1; display:flex; flex-direction:column; gap:4px; }
+.audio-track { height:3px; background:rgba(255,255,255,0.15); border-radius:2px; cursor:pointer; }
+.audio-fill { height:100%; background:var(--gold); border-radius:2px; width:0%; transition:width 0.3s linear; }
+.audio-time { font-family:'IBM Plex Mono',monospace; font-size:9px; color:rgba(255,255,255,0.4); }
+.audio-stop-btn { background:none; border:1px solid rgba(255,255,255,0.2); border-radius:6px; color:rgba(255,255,255,0.5); font-size:11px; padding:5px 8px; cursor:pointer; font-family:'IBM Plex Mono',monospace; flex-shrink:0; transition:all 0.15s; }
+.audio-stop-btn:hover { background:rgba(255,255,255,0.08); color:var(--paper); }
+.voice-selector { background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:6px; color:rgba(255,255,255,0.7); font-size:10px; padding:4px 6px; cursor:pointer; font-family:'IBM Plex Mono',monospace; outline:none; flex-shrink:0; max-width:100px; }
+.voice-selector option { background:var(--ink); }
+.speak-btn { display:inline-flex; align-items:center; gap:5px; margin-top:8px; padding:4px 10px; background:none; border:1px solid var(--border); border-radius:5px; font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:1px; color:var(--muted); cursor:pointer; transition:all 0.15s; }
+.speak-btn:hover { border-color:var(--teal); color:var(--teal); }
+.speak-btn.speaking { border-color:var(--rust); color:var(--rust); }
+.input-row { display:flex; gap:10px; align-items:stretch; margin-bottom:10px; }
+.question-input { flex:1; background:#fff; border:1px solid var(--border); border-radius:8px; padding:12px 16px; font-family:'IBM Plex Sans',sans-serif; font-size:14px; color:var(--ink); outline:none; transition:border-color 0.2s; resize:none; height:48px; }
+.question-input:focus { border-color:var(--teal); }
+.send-btn { background:var(--ink); color:var(--paper); border:none; border-radius:8px; padding:0 18px; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:1px; cursor:pointer; transition:background 0.2s; white-space:nowrap; }
+.send-btn:hover { background:var(--teal); }
+.send-btn:disabled { opacity:0.4; cursor:not-allowed; }
+.action-row { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+.action-btn { flex:1; min-width:100px; padding:10px 12px; border-radius:7px; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:1px; cursor:pointer; transition:all 0.2s; border:1px solid var(--border); background:#fff; color:var(--ink); }
+.action-btn:hover { background:var(--cream); border-color:var(--ink); }
+.action-btn.primary { background:var(--teal); color:#fff; border-color:var(--teal); }
+.action-btn.primary:hover { background:var(--ink); }
+.action-btn:disabled { opacity:0.4; cursor:not-allowed; }
+.complete-btn { width:100%; padding:12px; background:var(--gold); color:var(--ink); border:none; border-radius:8px; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:2px; cursor:pointer; margin-top:8px; transition:opacity 0.2s; display:none; }
+.complete-btn.visible { display:block; }
+.complete-btn:hover { opacity:0.85; }
+.question-card { background:var(--cream); border:1px solid var(--border); border-radius:8px; padding:20px; margin-bottom:16px; animation:fadeUp 0.25s ease; }
+.q-number { font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:2px; color:var(--muted); margin-bottom:8px; }
+.q-text { font-size:15px; font-weight:500; line-height:1.5; margin-bottom:14px; }
+.options-grid { display:flex; flex-direction:column; gap:8px; }
+.option-btn { text-align:left; padding:10px 14px; background:#fff; border:1px solid var(--border); border-radius:6px; cursor:pointer; font-size:13px; font-family:'IBM Plex Sans',sans-serif; color:var(--ink); transition:all 0.15s; line-height:1.4; }
+.option-btn:hover:not(:disabled) { border-color:var(--teal); background:rgba(26,107,107,0.05); }
+.option-btn.selected { border-color:var(--teal); background:rgba(26,107,107,0.08); font-weight:500; }
+.option-btn.correct { border-color:var(--teal); background:rgba(26,107,107,0.15); color:var(--teal); font-weight:500; }
+.option-btn.wrong { border-color:var(--rust); background:rgba(192,57,43,0.08); color:var(--rust); }
+.option-btn:disabled { cursor:default; }
+.q-feedback { margin-top:10px; font-size:13px; line-height:1.5; padding:10px 14px; border-radius:6px; display:none; }
+.q-feedback.visible { display:block; }
+.q-feedback.ok { background:rgba(26,107,107,0.08); color:var(--teal); border-left:3px solid var(--teal); }
+.q-feedback.bad { background:rgba(192,57,43,0.06); color:var(--rust); border-left:3px solid var(--rust); }
+.results-card { background:var(--ink); color:var(--paper); border-radius:10px; padding:28px; text-align:center; display:none; animation:fadeUp 0.4s ease; }
+.results-card.visible { display:block; }
+.results-score { font-family:'Playfair Display',serif; font-size:56px; color:var(--gold); line-height:1; }
+.results-label { font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:3px; text-transform:uppercase; opacity:0.6; margin:6px 0 14px; }
+.results-verdict { font-size:16px; line-height:1.5; margin-bottom:20px; font-weight:300; }
+.results-breakdown { display:flex; gap:16px; justify-content:center; margin-bottom:20px; flex-wrap:wrap; }
+.breakdown-item { background:rgba(255,255,255,0.07); border-radius:6px; padding:10px 16px; text-align:center; }
+.breakdown-num { font-family:'Playfair Display',serif; font-size:24px; display:block; line-height:1; }
+.breakdown-lbl { font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:2px; opacity:0.5; margin-top:3px; display:block; }
+.retry-btn { background:var(--gold); color:var(--ink); border:none; border-radius:8px; padding:11px 20px; cursor:pointer; font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:2px; transition:opacity 0.2s; margin:0 4px; }
+.retry-btn:hover { opacity:0.85; }
+.retry-btn.secondary { background:transparent; color:var(--paper); border:1px solid rgba(255,255,255,0.25); }
+.test-loading { text-align:center; padding:40px 20px; font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--muted); }
+.spinner { width:32px; height:32px; border:3px solid var(--border); border-top-color:var(--gold); border-radius:50%; animation:spin 0.8s linear infinite; margin:0 auto 16px; }
+@keyframes spin { to{transform:rotate(360deg)} }
+.transcript-box::-webkit-scrollbar{width:6px} .transcript-box::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="masthead">
+    <div class="masthead-left">
+      <div class="issue-line">Formación · 20 horas · IA Aplicada</div>
+      <h1>AI <span>Mastery</span><br>Podcast</h1>
+      <p class="tagline">Tu tutor personal de IA · Nivel intermedio</p>
+    </div>
+    <div class="progress-badge">
+      <span class="hours" id="hoursCompleted">0.0</span>
+      <span class="label">horas / 20</span>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="layout">
+    <div class="sidebar">
+      <div class="sidebar-title">Episodios</div>
+      <div id="episodeList"></div>
+    </div>
+    <div class="player" id="mainPlayer">
+      <div class="now-playing">
+        <div class="np-label">▶ Episodio actual</div>
+        <div class="np-title" id="npTitle">Selecciona un episodio</div>
+        <div class="np-meta" id="npMeta">— · —</div>
+        <div class="topics-row" id="topicsRow"></div>
+        <div class="action-row">
+          <button class="action-btn primary" id="startBtn" onclick="startEpisode()">▶ INICIAR</button>
+          <button class="action-btn" id="quizBtn" onclick="requestQuiz()" disabled>✎ QUIZ</button>
+          <button class="action-btn" id="summaryBtn" onclick="requestSummary()" disabled>◈ RESUMEN</button>
+        </div>
+      </div>
+      <div class="transcript-box" id="transcriptBox">
+        <div class="transcript-placeholder" id="placeholder">
+          <div class="mic-icon">🎙</div>
+          <p class="placeholder-text">Selecciona un episodio e inicia la sesión para comenzar.</p>
+        </div>
+        <div id="messages"></div>
+        <div class="typing-indicator" id="typingIndicator"><div class="dots"><span></span><span></span><span></span></div></div>
+      </div>
+      <div class="audio-bar" id="audioBar">
+        <button class="audio-play-btn" id="audioPlayBtn" onclick="toggleAudio()">▶</button>
+        <div class="audio-info">
+          <div class="audio-label">🔊 Reproduciendo</div>
+          <div class="audio-title" id="audioTitle">—</div>
+        </div>
+        <div class="audio-progress-wrap">
+          <div class="audio-track"><div class="audio-fill" id="audioFill"></div></div>
+          <div class="audio-time" id="audioTime">0:00</div>
+        </div>
+        <select class="voice-selector" id="voiceSelect" onchange="changeVoice()"></select>
+        <button class="audio-stop-btn" onclick="stopAudio()">■</button>
+      </div>
+      <div class="input-row">
+        <textarea class="question-input" id="userInput" placeholder="Pregunta al tutor..." rows="1"
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()" disabled>→</button>
+      </div>
+      <button class="complete-btn" id="completeBtn" onclick="markComplete()">✓ MARCAR EPISODIO COMPLETADO</button>
+    </div>
+    <div class="player" id="testPanel" style="display:none;">
+      <div class="now-playing">
+        <div class="np-label" id="testBadgeLabel">📝 TEST DE MÓDULO</div>
+        <div class="np-title" id="testPanelTitle">—</div>
+        <div class="np-meta" id="testPanelMeta">10 preguntas · generadas por IA</div>
+        <div class="topics-row" id="testTopicsRow"></div>
+        <div class="action-row">
+          <button class="action-btn primary" id="startTestBtn" onclick="startTest()">▶ COMENZAR TEST</button>
+          <button class="action-btn" onclick="closeTest()">✕ VOLVER</button>
+        </div>
+      </div>
+      <div id="testBody"></div>
+    </div>
+  </div>
+</div>
+<script>
+const EPISODES = [
+  { id:1, title:"Fundamentos de IA Moderna", duration:"60 min", hours:1.0, module:"MÓDULO 1 · BASES", topics:["LLMs","Tokens","Contexto","Temperature"],
+    systemPrompt:`Eres un tutor experto en IA con estilo de podcast ameno. EPISODIO 1: "Fundamentos de IA Moderna" para nivel intermedio.
+OBJETIVO: Explicar cómo funcionan los LLMs, qué es un token, ventana de contexto, y parámetros como temperature, top_p y max_tokens.
+ESTILO: Podcast inteligente, analogías del mundo real, conversacional pero riguroso. Máximo 200 palabras por respuesta.
+Al iniciar: intro de podcast, desarrolla el tema en 3-4 bloques conceptuales invitando a preguntar entre bloques.`},
+  { id:2, title:"Prompting Avanzado", duration:"75 min", hours:1.25, module:"MÓDULO 1 · BASES", topics:["Chain of Thought","Few-Shot","Role Prompting","XML Tags"],
+    systemPrompt:`Eres tutor experto en prompting. EPISODIO 2: "Prompting Avanzado".
+OBJETIVO: Chain of Thought, Few-Shot, Role prompting, etiquetas XML, prompts multi-turno.
+ESTILO: Ejemplos reales, antes/después de un prompt mejorado, práctico. Máximo 200 palabras.
+Al iniciar: abre con intro de podcast y pregunta qué técnica usa el estudiante actualmente.`},
+  { id:3, title:"Arquitectura de Agentes de IA", duration:"90 min", hours:1.5, module:"MÓDULO 2 · AGENTES", topics:["ReAct","Tool Use","Planning","Memory"],
+    systemPrompt:`Eres tutor experto en agentes de IA. EPISODIO 3: "Arquitectura de Agentes de IA".
+OBJETIVO: Qué es un agente, loop Observar→Pensar→Actuar, patrón ReAct, tool use, tipos de memoria, cuándo usar agentes.
+ESTILO: Diagramas ASCII cuando sea útil, analogías, máximo 200 palabras. Al iniciar: presenta con emoción, es el tema estrella.`},
+  { id:4, title:"Diseño de Agentes Multi-Herramienta", duration:"90 min", hours:1.5, module:"MÓDULO 2 · AGENTES", topics:["Tool Design","Function Calling","Error Handling","Orchestration"],
+    systemPrompt:`Eres tutor de diseño de herramientas para agentes. EPISODIO 4.
+OBJETIVO: Definir tools con JSON Schema, function calling en API Anthropic, manejo de errores, orquestación de múltiples herramientas.
+ESTILO: Ejemplos de código simplificados, qué pasa cuando falla una herramienta. Máximo 200 palabras.`},
+  { id:5, title:"Agentes Multi-Agente", duration:"75 min", hours:1.25, module:"MÓDULO 2 · AGENTES", topics:["Supervisor","Subagentes","Comunicación","Coordinación"],
+    systemPrompt:`Eres tutor de sistemas multi-agente. EPISODIO 5.
+OBJETIVO: Patrones supervisor/worker, comunicación entre agentes, cuándo tiene sentido, riesgos.
+ESTILO: Usa un caso real como hilo conductor (agente financiero con subagentes). Máximo 200 palabras.`},
+  { id:6, title:"Introducción a MCP", duration:"90 min", hours:1.5, module:"MÓDULO 3 · MCP", topics:["Protocolo","Tools","Resources","Prompts"],
+    systemPrompt:`Eres tutor experto en MCP. EPISODIO 6: "Introducción a MCP".
+OBJETIVO: Qué es MCP, por qué existe, tres primitivas (Tools, Resources, Prompts), arquitectura cliente-servidor, diferencia con integraciones propietarias.
+ESTILO: Analogía del USB, diagramas ASCII, entusiasta. Máximo 200 palabras.`},
+  { id:7, title:"Servidores MCP en la Práctica", duration:"90 min", hours:1.5, module:"MÓDULO 3 · MCP", topics:["MCP Server","SSE","stdio","Configuración"],
+    systemPrompt:`Eres tutor de MCP práctico. EPISODIO 7.
+OBJETIVO: Funcionamiento interno de un servidor MCP, SSE vs stdio, configuración de Claude con MCPs, tour por MCPs populares (Gmail, Calendar, GitHub, Filesystem).
+ESTILO: Muy práctico, estructuras JSON, casos reales. Máximo 200 palabras.`},
+  { id:8, title:"Construyendo tu propio MCP", duration:"120 min", hours:2.0, module:"MÓDULO 3 · MCP", topics:["Node.js","SDK MCP","Definir Tools","Deploy"],
+    systemPrompt:`Eres tutor de desarrollo MCP. EPISODIO 8.
+OBJETIVO: Crear servidor MCP en Node.js: instalar SDK, definir tools, manejar llamadas, conectar a Claude, deploy.
+ESTILO: Técnico pero accesible, pseudocódigo claro. Propón proyecto: MCP que lee Excel. Máximo 200 palabras.`},
+  { id:9, title:"Automatización: Workflows con IA", duration:"75 min", hours:1.25, module:"MÓDULO 4 · AUTOMATIZACIÓN", topics:["n8n","Make","Zapier + IA","Triggers"],
+    systemPrompt:`Eres tutor de automatización con IA. EPISODIO 9.
+OBJETIVO: Integrar Claude/GPT en n8n, Make, Zapier. Patrones trigger→IA→acción, casos de uso reales.
+ESTILO: Orientado al trabajo diario, ROI y ahorro de tiempo. Máximo 200 palabras.`},
+  { id:10, title:"IA en tu Trabajo Diario", duration:"60 min", hours:1.0, module:"MÓDULO 4 · AUTOMATIZACIÓN", topics:["Productividad","Prompts de trabajo","Dashboards","Casos reales"],
+    systemPrompt:`Eres tutor de productividad con IA. EPISODIO 10.
+OBJETIVO: Aplicar agentes, MCPs y automatización: métricas con IA, reportes automáticos, gestión de correo, dashboards inteligentes.
+ESTILO: Muy práctico, tips accionables. Conecta con gestión de squads y budgets. Máximo 200 palabras.`},
+  { id:11, title:"Evaluación y Fiabilidad de Agentes", duration:"60 min", hours:1.0, module:"MÓDULO 5 · AVANZADO", topics:["Evals","Testing","Hallucinations","Monitoring"],
+    systemPrompt:`Eres tutor de evaluación de IA. EPISODIO 11.
+OBJETIVO: Evals para agentes, estrategias anti-alucinaciones, testing automatizado, monitorización en producción.
+ESTILO: Técnico pero práctico, ejemplos de fallos y cómo corregirlos. Máximo 200 palabras.`},
+  { id:12, title:"El Futuro: Tendencias y Siguiente Paso", duration:"45 min", hours:0.75, module:"MÓDULO 5 · AVANZADO", topics:["Computer Use","RAG","Fine-tuning","Roadmap"],
+    systemPrompt:`Eres tutor visionario de IA. EPISODIO 12.
+OBJETIVO: Tendencias (Computer Use, RAG, fine-tuning, agentes autónomos, multimodal) y roadmap personalizado del estudiante.
+ESTILO: Inspirador, episodio final del podcast. Resume el viaje y abre nuevas puertas. Máximo 200 palabras.`}
+];
+
+const MODULE_TESTS = {
+  "MÓDULO 1 · BASES": { id:"test_m1", label:"TEST · MÓDULO 1", title:"Bases de IA y Prompting", description:"10 preguntas sobre LLMs, tokens, contexto y prompting avanzado.", episodes:[1,2],
+    systemPrompt:`Genera 10 preguntas de opción múltiple (4 opciones) sobre: LLMs, tokens, ventana de contexto, temperature, top_p, Chain of Thought, Few-Shot, Role prompting, etiquetas XML.
+Responde SOLO con JSON array sin markdown: [{"q":"pregunta","options":["A","B","C","D"],"correct":0,"explanation":"explicación breve"}]`},
+  "MÓDULO 2 · AGENTES": { id:"test_m2", label:"TEST · MÓDULO 2", title:"Arquitectura de Agentes", description:"10 preguntas sobre ReAct, tool use, memoria y multi-agente.", episodes:[3,4,5],
+    systemPrompt:`Genera 10 preguntas de opción múltiple (4 opciones) sobre: patrón ReAct, tool use, function calling, tipos de memoria, multi-agente, patrones supervisor/worker, error handling.
+Responde SOLO con JSON array: [{"q":"pregunta","options":["A","B","C","D"],"correct":0,"explanation":"explicación"}]`},
+  "MÓDULO 3 · MCP": { id:"test_m3", label:"TEST · MÓDULO 3", title:"Model Context Protocol", description:"10 preguntas sobre MCP, primitivas, transportes y desarrollo.", episodes:[6,7,8],
+    systemPrompt:`Genera 10 preguntas de opción múltiple (4 opciones) sobre: qué es MCP, sus tres primitivas, arquitectura cliente-servidor, SSE vs stdio, configuración, servidores populares, crear servidor con Node.js.
+Responde SOLO con JSON array: [{"q":"pregunta","options":["A","B","C","D"],"correct":0,"explanation":"explicación"}]`},
+  "MÓDULO 4 · AUTOMATIZACIÓN": { id:"test_m4", label:"TEST · MÓDULO 4", title:"Automatización con IA", description:"10 preguntas sobre workflows, herramientas y casos de uso.", episodes:[9,10],
+    systemPrompt:`Genera 10 preguntas de opción múltiple (4 opciones) sobre: integración de LLMs en n8n/Make/Zapier, patrones trigger→IA→acción, productividad con IA, automatización en el trabajo.
+Responde SOLO con JSON array: [{"q":"pregunta","options":["A","B","C","D"],"correct":0,"explanation":"explicación"}]`},
+  "MÓDULO 5 · AVANZADO": { id:"test_m5", label:"TEST · MÓDULO 5", title:"Evaluación y Futuro", description:"10 preguntas sobre evals, fiabilidad, RAG y tendencias.", episodes:[11,12],
+    systemPrompt:`Genera 10 preguntas de opción múltiple (4 opciones) sobre: evals para agentes, anti-alucinaciones, RAG, fine-tuning, monitorización, Computer Use, modelos multimodales, tendencias IA 2025-2026.
+Responde SOLO con JSON array: [{"q":"pregunta","options":["A","B","C","D"],"correct":0,"explanation":"explicación"}]`}
+};
+
+let currentEp = null, currentTest = null;
+let completed = new Set(JSON.parse(localStorage.getItem('aipod_completed') || '[]'));
+let testScores = JSON.parse(localStorage.getItem('aipod_scores') || '{}');
+let conversationHistory = [], isLoading = false;
+let testQuestions = [], testAnswers = {};
+
+// TTS
+let ttsSpeaking = false, ttsCurrentText = '', ttsCurrentBtn = null;
+let ttsProgressInterval = null, ttsStartTime = 0, ttsEstDuration = 0;
+let selectedVoice = null, availableVoices = [];
+
+function initTTS() {
+  if (!window.speechSynthesis) return;
+  const load = () => {
+    availableVoices = speechSynthesis.getVoices();
+    const sel = document.getElementById('voiceSelect');
+    if (!sel) return;
+    sel.innerHTML = '';
+    const list = availableVoices.filter(v => v.lang.startsWith('es') || v.lang.startsWith('en'));
+    const voices = list.length ? list : availableVoices;
+    voices.forEach((v, i) => {
+      const o = document.createElement('option');
+      o.value = i; o.textContent = v.name.substring(0,16) + ' (' + v.lang + ')';
+      sel.appendChild(o);
+    });
+    const esIdx = voices.findIndex(v => v.lang.startsWith('en') || v.lang.startsWith('es'));
+    if (esIdx >= 0) { sel.value = esIdx; selectedVoice = voices[esIdx]; }
+    else if (voices.length) selectedVoice = voices[0];
+  };
+  load();
+  speechSynthesis.onvoiceschanged = load;
+}
+
+function changeVoice() {
+  const sel = document.getElementById('voiceSelect');
+  const list = availableVoices.filter(v => v.lang.startsWith('es') || v.lang.startsWith('en'));
+  const voices = list.length ? list : availableVoices;
+  selectedVoice = voices[parseInt(sel.value)] || null;
+  if (ttsSpeaking) stopAudio();
+}
+
+function speakText(text, btnEl, label) {
+  if (!window.speechSynthesis) { alert('Tu navegador no soporta síntesis de voz.'); return; }
+  if (ttsSpeaking && ttsCurrentText === text) { toggleAudio(); return; }
+  stopAudio();
+  const clean = text.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').trim();
+  ttsCurrentText = text; ttsCurrentBtn = btnEl;
+  if (btnEl) { btnEl.textContent = '⏸ PAUSAR'; btnEl.classList.add('speaking'); }
+  document.getElementById('audioBar').classList.add('visible');
+  document.getElementById('audioTitle').textContent = label || 'Tutor IA';
+  document.getElementById('audioFill').style.width = '0%';
+  document.getElementById('audioPlayBtn').textContent = '⏸';
+  ttsEstDuration = (clean.split(/\s+/).length / 150) * 60000;
+  ttsStartTime = Date.now();
+  const utt = new SpeechSynthesisUtterance(clean);
+  utt.lang = 'en-US'; utt.rate = 0.95; utt.pitch = 1.0;
+  if (selectedVoice) utt.voice = selectedVoice;
+  utt.onstart = () => { ttsSpeaking = true; startProgressTimer(); };
+  utt.onend = () => {
+    ttsSpeaking = false; clearInterval(ttsProgressInterval);
+    document.getElementById('audioFill').style.width = '100%';
+    document.getElementById('audioPlayBtn').textContent = '▶';
+    document.getElementById('audioTime').textContent = '✓';
+    if (ttsCurrentBtn) { ttsCurrentBtn.textContent = '🔊 ESCUCHAR'; ttsCurrentBtn.classList.remove('speaking'); }
+    setTimeout(() => { document.getElementById('audioBar').classList.remove('visible'); document.getElementById('audioFill').style.width='0%'; }, 2000);
+  };
+  utt.onerror = () => stopAudio();
+  speechSynthesis.speak(utt);
+}
+
+function startProgressTimer() {
+  clearInterval(ttsProgressInterval);
+  ttsProgressInterval = setInterval(() => {
+    if (!ttsSpeaking) return;
+    const e = Date.now() - ttsStartTime;
+    document.getElementById('audioFill').style.width = Math.min((e/ttsEstDuration)*100,98)+'%';
+    const s = Math.floor(e/1000);
+    document.getElementById('audioTime').textContent = Math.floor(s/60)+':'+(s%60).toString().padStart(2,'0');
+  }, 300);
+}
+
+function toggleAudio() {
+  if (!speechSynthesis) return;
+  if (speechSynthesis.paused) {
+    speechSynthesis.resume();
+    document.getElementById('audioPlayBtn').textContent = '⏸';
+    if (ttsCurrentBtn) ttsCurrentBtn.textContent = '⏸ PAUSAR';
+    startProgressTimer();
+  } else if (ttsSpeaking) {
+    speechSynthesis.pause(); clearInterval(ttsProgressInterval);
+    document.getElementById('audioPlayBtn').textContent = '▶';
+    if (ttsCurrentBtn) ttsCurrentBtn.textContent = '▶ REANUDAR';
+  }
+}
+
+function stopAudio() {
+  speechSynthesis && speechSynthesis.cancel();
+  ttsSpeaking = false; clearInterval(ttsProgressInterval);
+  document.getElementById('audioBar').classList.remove('visible');
+  document.getElementById('audioFill').style.width = '0%';
+  document.getElementById('audioPlayBtn').textContent = '▶';
+  if (ttsCurrentBtn) { ttsCurrentBtn.textContent = '🔊 ESCUCHAR'; ttsCurrentBtn.classList.remove('speaking'); ttsCurrentBtn = null; }
+  ttsCurrentText = '';
+}
+
+function init() { renderEpisodeList(); updateProgress(); initTTS(); }
+
+function renderEpisodeList() {
+  const list = document.getElementById('episodeList');
+  list.innerHTML = '';
+  EPISODES.forEach(ep => {
+    const div = document.createElement('div');
+    div.className = 'episode-item' + (completed.has(ep.id) ? ' completed' : '');
+    div.id = 'ep-item-' + ep.id;
+    div.onclick = () => selectEpisode(ep.id);
+    div.innerHTML = `<div class="ep-num">${ep.module}</div><div class="ep-title">Ep.${ep.id} — ${ep.title}</div><div class="ep-duration">${ep.duration}</div>`;
+    list.appendChild(div);
+    const mt = Object.values(MODULE_TESTS).find(t => t.episodes[t.episodes.length-1] === ep.id);
+    if (mt) {
+      const score = testScores[mt.id];
+      const passed = score !== undefined && score >= 6;
+      const td = document.createElement('div');
+      td.className = 'test-item' + (passed ? ' passed' : '');
+      td.id = 'test-item-' + mt.id;
+      td.onclick = () => selectTest(mt.id);
+      td.innerHTML = `<div class="test-ep-label">${mt.label}</div><div class="test-ep-title">📝 ${mt.title}</div><div class="test-ep-score">${score !== undefined ? 'Último: '+score+'/10' : '10 preguntas · sin completar'}</div>`;
+      list.appendChild(td);
+    }
+  });
+}
+
+function selectEpisode(id) {
+  const ep = EPISODES.find(e => e.id === id);
+  if (!ep) return;
+  currentEp = ep; conversationHistory = [];
+  document.querySelectorAll('.episode-item').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.test-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('ep-item-'+id).classList.add('active');
+  document.getElementById('npTitle').textContent = `Ep.${ep.id} — ${ep.title}`;
+  document.getElementById('npMeta').textContent = `${ep.module} · ${ep.duration} · ${ep.hours}h`;
+  document.getElementById('topicsRow').innerHTML = ep.topics.map(t => `<span class="topic-tag">${t}</span>`).join('');
+  document.getElementById('placeholder').style.display = 'flex';
+  document.getElementById('messages').innerHTML = '';
+  document.getElementById('typingIndicator').classList.remove('visible');
+  document.getElementById('completeBtn').classList.remove('visible');
+  document.getElementById('startBtn').disabled = false;
+  document.getElementById('quizBtn').disabled = true;
+  document.getElementById('summaryBtn').disabled = true;
+  document.getElementById('sendBtn').disabled = true;
+  document.getElementById('userInput').disabled = true;
+  document.getElementById('mainPlayer').style.display = 'block';
+  document.getElementById('testPanel').style.display = 'none';
+}
+
+async function startEpisode() {
+  if (!currentEp || isLoading) return;
+  document.getElementById('placeholder').style.display = 'none';
+  document.getElementById('startBtn').disabled = true;
+  document.getElementById('sendBtn').disabled = false;
+  document.getElementById('userInput').disabled = false;
+  await callTutor("Inicia el episodio con una introducción de podcast. Preséntate brevemente y presenta el tema y objetivos.", true);
+  document.getElementById('quizBtn').disabled = false;
+  document.getElementById('summaryBtn').disabled = false;
+  document.getElementById('completeBtn').classList.add('visible');
+}
+
+async function requestQuiz() { if (!currentEp || isLoading) return; await callTutor("Hazme un quiz rápido de 3 preguntas sobre lo visto. Una pregunta a la vez.", false); }
+async function requestSummary() { if (!currentEp || isLoading) return; await callTutor("Dame un resumen conciso de los conceptos clave en formato de notas del podcast.", false); }
+async function sendMessage() {
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if (!text || !currentEp || isLoading) return;
+  input.value = '';
+  await callTutor(text, false);
+}
+
+async function callTutor(userMessage, isSystem) {
+  if (isLoading) return;
+  isLoading = true;
+  if (!isSystem) addMessage('student', userMessage);
+  conversationHistory.push({ role:'user', content:userMessage });
+  const typing = document.getElementById('typingIndicator');
+  typing.classList.add('visible');
+  scrollToBottom();
+  document.getElementById('sendBtn').disabled = true;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "anthropic-dangerous-direct-browser-access":"true" },
+      body: JSON.stringify({ model:"claude-sonnet-4-6", max_tokens:1000, system:currentEp.systemPrompt, messages:conversationHistory })
+    });
+    const data = await res.json();
+    const reply = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+    if (!reply) throw new Error(data.error?.message || 'Sin respuesta');
+    conversationHistory.push({ role:'assistant', content:reply });
+    typing.classList.remove('visible');
+    addMessage('tutor', reply);
+  } catch(err) {
+    typing.classList.remove('visible');
+    addMessage('tutor', `⚠ Error: ${err.message}`);
+  }
+  isLoading = false;
+  document.getElementById('sendBtn').disabled = false;
+}
+
+function addMessage(role, text) {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg';
+  const formatted = text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>').replace(/\n/g,'<br>');
+  const speakBtn = role === 'tutor' ? `<button class="speak-btn" onclick="speakText(this.closest('.msg').querySelector('.msg-body').textContent,this,'${currentEp ? currentEp.title.replace(/'/g,'') : ''}')">🔊 ESCUCHAR</button>` : '';
+  div.innerHTML = `<div class="msg-role ${role}">${role==='tutor'?'TUTOR IA':'TÚ'}</div><div class="msg-body ${role}-body">${formatted}</div>${speakBtn}`;
+  msgs.appendChild(div);
+  scrollToBottom();
+}
+
+function scrollToBottom() { const b = document.getElementById('transcriptBox'); setTimeout(()=>{ b.scrollTop = b.scrollHeight; }, 50); }
+
+function markComplete() {
+  if (!currentEp) return;
+  completed.add(currentEp.id);
+  localStorage.setItem('aipod_completed', JSON.stringify([...completed]));
+  renderEpisodeList();
+  document.getElementById('ep-item-'+currentEp.id).classList.add('active');
+  updateProgress();
+  document.getElementById('completeBtn').classList.remove('visible');
+  addMessage('tutor', `🎉 ¡Episodio completado! Llevas **${getHoursCompleted().toFixed(1)}h** de formación.`);
+}
+
+function getHoursCompleted() { return EPISODES.filter(e=>completed.has(e.id)).reduce((s,e)=>s+e.hours,0); }
+function updateProgress() {
+  const h = getHoursCompleted();
+  document.getElementById('hoursCompleted').textContent = h.toFixed(1);
+  document.getElementById('progressFill').style.width = (h/20*100)+'%';
+}
+
+function selectTest(testId) {
+  const test = Object.values(MODULE_TESTS).find(t=>t.id===testId);
+  if (!test) return;
+  currentTest = test; testQuestions = []; testAnswers = {};
+  document.querySelectorAll('.episode-item,.test-item').forEach(el=>el.classList.remove('active'));
+  document.getElementById('test-item-'+testId).classList.add('active');
+  document.getElementById('mainPlayer').style.display = 'none';
+  document.getElementById('testPanel').style.display = 'block';
+  document.getElementById('testPanelTitle').textContent = test.title;
+  document.getElementById('testPanelMeta').textContent = test.description;
+  document.getElementById('testBadgeLabel').textContent = '📝 ' + test.label;
+  const score = testScores[test.id];
+  document.getElementById('testTopicsRow').innerHTML = test.episodes.map(eid=>`<span class="topic-tag">Ep.${eid}</span>`).join('') + (score!==undefined ? `<span class="topic-tag" style="background:var(--gold);color:var(--ink)">Último: ${score}/10</span>` : '');
+  document.getElementById('testBody').innerHTML = '';
+  document.getElementById('startTestBtn').disabled = false;
+}
+
+function closeTest() {
+  document.getElementById('testPanel').style.display = 'none';
+  document.getElementById('mainPlayer').style.display = 'block';
+  document.querySelectorAll('.test-item').forEach(el=>el.classList.remove('active'));
+  currentTest = null;
+}
+
+async function startTest() {
+  if (!currentTest || isLoading) return;
+  isLoading = true;
+  document.getElementById('startTestBtn').disabled = true;
+  document.getElementById('testBody').innerHTML = `<div class="test-loading"><div class="spinner"></div>Generando preguntas con IA...<br><span style="font-size:11px;opacity:0.6;display:block;margin-top:6px">Unos segundos...</span></div>`;
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "anthropic-dangerous-direct-browser-access":"true" },
+      body: JSON.stringify({ model:"claude-sonnet-4-6", max_tokens:1000, system:currentTest.systemPrompt, messages:[{role:"user",content:"Genera las 10 preguntas ahora."}] })
+    });
+    const data = await res.json();
+    const raw = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+    testQuestions = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    if (!Array.isArray(testQuestions)||testQuestions.length===0) throw new Error('Formato inválido');
+    renderQuestions();
+  } catch(err) {
+    document.getElementById('testBody').innerHTML = `<div class="test-loading" style="color:var(--rust)">⚠ Error: ${err.message}<br><button class="action-btn" style="margin-top:16px" onclick="startTest()">Reintentar</button></div>`;
+  }
+  isLoading = false;
+}
+
+function renderQuestions() {
+  testAnswers = {};
+  const body = document.getElementById('testBody');
+  body.innerHTML = '';
+  testQuestions.forEach((q,i) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.innerHTML = `<div class="q-number">PREGUNTA ${i+1} DE ${testQuestions.length}</div><div class="q-text">${q.q}</div><div class="options-grid" id="opts-${i}">${q.options.map((opt,oi)=>`<button class="option-btn" id="opt-${i}-${oi}" onclick="selectAnswer(${i},${oi})"><strong style="font-family:'IBM Plex Mono',monospace;opacity:0.5;margin-right:8px">${['A','B','C','D'][oi]}.</strong>${opt}</button>`).join('')}</div><div class="q-feedback" id="feedback-${i}"></div>`;
+    body.appendChild(card);
+  });
+  const sd = document.createElement('div');
+  sd.style.cssText = 'text-align:center;margin-top:8px';
+  sd.innerHTML = `<button class="action-btn primary" id="submitTestBtn" onclick="submitTest()" disabled style="max-width:300px;width:100%;padding:13px;font-size:13px;letter-spacing:2px">✓ VER RESULTADOS</button><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);margin-top:10px" id="answeredCount">0 / ${testQuestions.length} respondidas</div>`;
+  body.appendChild(sd);
+}
+
+function selectAnswer(qIdx, optIdx) {
+  if (testAnswers[qIdx] !== undefined) return;
+  testAnswers[qIdx] = optIdx;
+  document.querySelectorAll(`#opts-${qIdx} .option-btn`).forEach(b=>b.disabled=true);
+  document.getElementById(`opt-${qIdx}-${optIdx}`).classList.add('selected');
+  const answered = Object.keys(testAnswers).length;
+  document.getElementById('answeredCount').textContent = `${answered} / ${testQuestions.length} respondidas`;
+  if (answered === testQuestions.length) document.getElementById('submitTestBtn').disabled = false;
+}
+
+function submitTest() {
+  let correct = 0;
+  testQuestions.forEach((q,i) => {
+    const chosen = testAnswers[i];
+    const ok = chosen === q.correct;
+    if (ok) correct++;
+    document.querySelectorAll(`#opts-${i} .option-btn`).forEach((b,oi) => {
+      if (oi===q.correct) b.classList.add('correct');
+      else if (oi===chosen&&!ok) b.classList.add('wrong');
+    });
+    const fb = document.getElementById('feedback-'+i);
+    fb.className = 'q-feedback visible '+(ok?'ok':'bad');
+    fb.innerHTML = (ok?'✓ Correcto — ':'✗ Incorrecto — ')+q.explanation;
+  });
+  testScores[currentTest.id] = correct;
+  localStorage.setItem('aipod_scores', JSON.stringify(testScores));
+  renderEpisodeList();
+  document.getElementById('test-item-'+currentTest.id).classList.add('active');
+  const pct = Math.round((correct/testQuestions.length)*100);
+  const verdict = correct>=9?'🏆 ¡Sobresaliente! Dominas este módulo.':correct>=7?'🎯 ¡Muy bien! Comprensión sólida.':correct>=5?'📚 Aprobado. Repasa los temas con dudas.':'🔄 Necesitas repasar el módulo.';
+  const rd = document.createElement('div');
+  rd.className = 'results-card visible'; rd.style.marginTop = '24px';
+  rd.innerHTML = `<div class="results-score">${correct}<span style="font-size:28px;opacity:0.5">/10</span></div><div class="results-label">${currentTest.label} · ${pct}%</div><div class="results-verdict">${verdict}</div><div class="results-breakdown"><div class="breakdown-item"><span class="breakdown-num" style="color:var(--gold)">${correct}</span><span class="breakdown-lbl">Correctas</span></div><div class="breakdown-item"><span class="breakdown-num" style="color:var(--rust)">${testQuestions.length-correct}</span><span class="breakdown-lbl">Incorrectas</span></div><div class="breakdown-item"><span class="breakdown-num">${pct}%</span><span class="breakdown-lbl">Puntuación</span></div></div><button class="retry-btn" onclick="startTest()">↺ REPETIR</button><button class="retry-btn secondary" onclick="closeTest()">← VOLVER</button>`;
+  document.getElementById('testBody').appendChild(rd);
+  setTimeout(()=>rd.scrollIntoView({behavior:'smooth',block:'nearest'}),100);
+}
+
+init();
+</script>
+</body>
+</html>
